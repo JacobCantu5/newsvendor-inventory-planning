@@ -7,9 +7,17 @@ Excel model that answers this from 2.5 years of daily sales.
 - **2nd place in class**, scored against actual July 2015 demand
 - **1.1 million units** planned across 5 stores and 31 days
 
-**Skills:** Excel modeling · demand forecasting · regression · backtesting · inventory optimization · Python
+**Start here:** [2-page report](docs/report.pdf) · [Slides](docs/presentation.pdf) · [Excel model](newsvendor_model.xlsx) · [Python code](solution.py)
 
-**Start here:** [2-page report](docs/report.pdf) · [Slides](docs/presentation.pdf) · [Excel model](newsvendor_model.xlsx)
+## Skills shown
+
+| Skill | Where to see it |
+|---|---|
+| **Inventory optimization** | Each store's stock level balances its own cost of running out against its cost of leftovers |
+| **Demand forecasting** | Daily forecasts from store, weekday, time of month, season and promotions |
+| **Data analysis** | Found a promotion pattern that no column in the data shows, and ruled out factors that did not matter |
+| **Excel modeling** | Live workbook: change a cost and every order recalculates |
+| **AI-assisted Python** | AI-written code that reproduces all 155 Excel orders exactly and runs the 18-month test in seconds |
 
 ## Key finding
 
@@ -48,6 +56,21 @@ Stores where running out is expensive carry extra stock. Stores where leftovers 
 | 4 | 0.7 | 0.3 | 233,922 | 205,508 | −12% |
 | 5 | 0.1 | 1.5 | 333,740 | 443,769 | +33% |
 
+## Using AI to save time
+
+Testing 18 months of decisions is too heavy to keep live in Excel. I prompted an AI assistant to write the Python for
+it, which let me spend my time on the business question instead of the syntax.
+
+The code is checked against the Excel model rather than taken on trust: both produce the same order for every store
+and day. To run it yourself:
+
+```
+pip install -r requirements.txt
+python solution.py
+```
+
+It rebuilds the July 2015 plan in `submission.csv` and prints the backtest cost of the final model (378.7).
+
 ## How the model works
 
 1. **Label past weeks** as promo or normal from their sales.
@@ -63,8 +86,8 @@ To try it, open the workbook and change a cost on the `Inputs` sheet. Every orde
 - **Context:** course project for OPRE 4330, Global Logistics and Inventory Management, Fall 2026.
 - **Credit:** the baseline demand forecast and the same-weekday demand distributions build on the reference solution
   provided in the course. The promo-cycle detection and hedged orders were added in this project.
-- **Fixed results:** the backtest and regression sheets hold results from Python scripts that are not in this
-  repository, so they do not recalculate.
+- **What the code covers:** `solution.py` reproduces the plan and the final model's backtest. The comparison rules and
+  the regression tests came from other scripts that are not in this repository; their results are saved in the workbook.
 - **Cost of hedging:** a plan that bet fully on alternating promo weeks would have cost less in July 2015.
-- **Other files:** [`submission.csv`](submission.csv) has the final daily orders, and
-  [`presentation.pptx`](docs/presentation.pptx) is the editable deck.
+- **Other files:** [`submission.csv`](submission.csv) has the final daily orders, [`data/`](data) has the sales history
+  as CSV files, and [`presentation.pptx`](docs/presentation.pptx) is the editable deck.
