@@ -1,0 +1,70 @@
+# Retail Inventory Planning: Finding a Hidden Promotion Cycle
+
+How much should five stores stock each day when running out and overstocking cost different amounts? I built an
+Excel model that answers this from 2.5 years of daily sales.
+
+- **44% lower inventory cost** than a fixed daily stocking rule, tested on 18 months the model had not seen
+- **2nd place in class**, scored against actual July 2015 demand
+- **1.1 million units** planned across 5 stores and 31 days
+
+**Skills:** Excel modeling · demand forecasting · regression · backtesting · inventory optimization · Python
+
+**Start here:** [2-page report](docs/report.pdf) · [Slides](docs/presentation.pdf) · [Excel model](newsvendor_model.xlsx)
+
+## Key finding
+
+Sales switch between strong and weak weeks, usually every other week. No column in the data shows this; I inferred a
+promotion cycle from the sales alone.
+
+![Weekday sales by week, January to June 2015: promo weeks run at 1.19 times the weekday average, normal weeks at 0.77 times](docs/img/promo_cycle.png)
+
+The history could not settle whether the second week of July would be a promo week (40% likely). Rather than bet on
+one outcome, the plan hedges across both.
+
+## Did it work?
+
+Each month from January 2014 to June 2015 was planned using only earlier data, then scored on actual sales.
+
+| Stocking rule | Cost per store per day | Change |
+|---|---:|---:|
+| Same rule every day | 671.5 | |
+| + Day of week | 496.1 | −26% |
+| + Day of month and month | 426.1 | −37% |
+| + Promo cycle, betting on the likeliest week | 532.7 | −21% |
+| **+ Promo cycle, hedged (final)** | **378.7** | **−44%** |
+
+Betting on the promo cycle did worse than ignoring it, because a wrong guess is expensive. Hedging is what made the
+finding useful.
+
+## The July 2015 plan
+
+Stores where running out is expensive carry extra stock. Stores where leftovers are expensive carry less.
+
+| Store | Cost per unit left over | Cost per unit short | Expected demand | Planned units | Plan vs. expected |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0.2 | 0.8 | 133,382 | 155,497 | +17% |
+| 2 | 0.5 | 0.5 | 169,644 | 166,818 | −2% |
+| 3 | 0.3 | 1.2 | 146,761 | 174,637 | +19% |
+| 4 | 0.7 | 0.3 | 233,922 | 205,508 | −12% |
+| 5 | 0.1 | 1.5 | 333,740 | 443,769 | +33% |
+
+## How the model works
+
+1. **Label past weeks** as promo or normal from their sales.
+2. **Estimate the chance** that each July week is a promo week.
+3. **Forecast demand** from store, weekday, promo status, day of month and month.
+4. **Set each order** at the newsvendor critical fractile, `b / (b + h)`, of the combined promo and normal demand
+   distributions, where `b` is the cost per unit short and `h` is the cost per unit left over.
+
+To try it, open the workbook and change a cost on the `Inputs` sheet. Every order recalculates.
+
+## Notes
+
+- **Context:** course project for OPRE 4330, Global Logistics and Inventory Management, Fall 2026.
+- **Credit:** the baseline demand forecast and the same-weekday demand distributions build on the reference solution
+  provided in the course. The promo-cycle detection and hedged orders were added in this project.
+- **Fixed results:** the backtest and regression sheets hold results from Python scripts that are not in this
+  repository, so they do not recalculate.
+- **Cost of hedging:** a plan that bet fully on alternating promo weeks would have cost less in July 2015.
+- **Other files:** [`submission.csv`](submission.csv) has the final daily orders, and
+  [`presentation.pptx`](docs/presentation.pptx) is the editable deck.
