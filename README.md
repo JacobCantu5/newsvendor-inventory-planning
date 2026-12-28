@@ -1,7 +1,7 @@
 # Retail Inventory Planning: Finding a Hidden Promotion Cycle
 
 How much should five stores stock each day when running out and overstocking cost different amounts? I built an
-Excel model that answers this from 2.5 years of daily sales.
+Excel model that answers this from 2.5 years of daily sales, with Python behind it to test that the numbers are right.
 
 - **44% lower inventory cost** than a fixed daily stocking rule, tested on 18 months the model had not seen
 - **2nd place in class**, scored against actual July 2015 demand
@@ -13,11 +13,11 @@ Excel model that answers this from 2.5 years of daily sales.
 
 | Skill | Where to see it |
 |---|---|
+| **Excel modeling** | The main model: a live workbook where changing a cost recalculates every order |
 | **Inventory optimization** | Each store's stock level balances its own cost of running out against its cost of leftovers |
 | **Demand forecasting** | Daily forecasts from store, weekday, time of month, season and promotions |
 | **Data analysis** | Found a promotion pattern that no column in the data shows, and ruled out factors that did not matter |
-| **Excel modeling** | Live workbook: change a cost and every order recalculates |
-| **AI-assisted Python** | AI-written code that reproduces all 155 Excel orders exactly and runs the 18-month test in seconds |
+| **AI-assisted Python** | Backend check that matches all 155 Excel orders exactly and runs the 18-month test in seconds |
 
 ## Key finding
 
@@ -56,20 +56,23 @@ Stores where running out is expensive carry extra stock. Stores where leftovers 
 | 4 | 0.7 | 0.3 | 233,922 | 205,508 | −12% |
 | 5 | 0.1 | 1.5 | 333,740 | 443,769 | +33% |
 
-## Using AI to save time
+## Excel for the model, Python for the checks
 
-Testing 18 months of decisions is too heavy to keep live in Excel. I prompted an AI assistant to write the Python for
-it, which let me spend my time on the business question instead of the syntax.
+**Excel is the main model.** It holds the sales history, the forecast and every order in live formulas, so anyone can
+open it, change a cost and see the plan update.
 
-The code is checked against the Excel model rather than taken on trust: both produce the same order for every store
-and day. To run it yourself:
+**Python is the backend.** It recalculates the plan separately to confirm the Excel numbers, and runs the 18-month test
+that is too heavy to keep live in a workbook. All 155 orders match exactly. I prompted an AI assistant to write this
+code, which saved time and left more of it for the business question.
+
+To run it yourself:
 
 ```
 pip install -r requirements.txt
 python solution.py
 ```
 
-It rebuilds the July 2015 plan in `submission.csv` and prints the backtest cost of the final model (378.7).
+The script rebuilds the July 2015 plan in `submission.csv` and prints the backtest cost of the final model (378.7).
 
 ## How the model works
 
